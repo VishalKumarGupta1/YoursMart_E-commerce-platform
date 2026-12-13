@@ -60,7 +60,7 @@ export default function ShoppingHeader() {
 
   const [CartDrawerOpen, setCartDrawerOpen] = useState(false);
 
-  const toggleDrawer = (isOpen) => (event) => {
+  const toggleDrawer = (isOpen) => (event = {}) => {
     if (
       event.type === "keydown" &&
       (event.key === "Tab" || event.key === "Shift")

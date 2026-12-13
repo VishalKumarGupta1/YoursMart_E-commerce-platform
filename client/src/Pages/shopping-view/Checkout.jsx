@@ -1,18 +1,15 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import accImg from "../../../public/Assests/accountpage.png";
 import Address from "../../components/shopping-view/Address";
 import { useDispatch, useSelector } from "react-redux";
 import CartItemContent from "../../components/shopping-view/CartItemContent";
-import Drawer from "@mui/material/Drawer";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import CloseIcon from "@mui/icons-material/Close";
-import Button from "@mui/material/Button";
-import Divider from "@mui/material/Divider";
-import Box from "@mui/material/Box";
-import { Link, useNavigate } from "react-router";
 import { createNewOrder } from "../../store/shop/order-slice";
 import { toast } from "react-toastify";
+
+const formatPrice = (value) =>
+  Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  });
 
 const Checkout = () => {
   const { cartItems } = useSelector((state) => state.shopCart);
@@ -21,7 +18,7 @@ const Checkout = () => {
       (total, item) => total + item.salePrice * item.quantity,
       0
     ) || 0;
-  const shipping = 0; // dummy price
+  const shipping = 0;
   const total = subtotal + shipping;
   const { user } = useSelector((state) => state.auth);
   const [currentSelectedAddress, setCurrentSelectedAddress] = useState(null);
@@ -69,10 +66,10 @@ const Checkout = () => {
 
     dispatch(createNewOrder(orderData)).then((res) => {
       if (res?.payload?.success) {
-        isPaymentStart(true);
+        setisPaymentStart(true);
         toast.success(res?.payload?.message);
       } else {
-        isPaymentStart(false);
+        setisPaymentStart(false);
         toast.error(res?.payload?.message);
       }
     });
@@ -84,54 +81,97 @@ const Checkout = () => {
 
   return (
     <div className="flex flex-col">
-      <div className="relative h-[300px] w-full overflow-hidden">
+      <div className="relative h-[220px] w-full overflow-hidden bg-ivory">
         <img
           src={accImg}
+          alt="Checkout"
           className="h-full w-full object-cover object-center"
         />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mt-5 p-5 w-full">
-        <Address
-          isCheckout={true}
-          setCurrentSelectedAddress={setCurrentSelectedAddress}
-          currentSelectedAddress={currentSelectedAddress}
-        />
-        <div className="flex flex-col gap-4">
-          {cartItems.items?.map((item) => (
-            <CartItemContent key={item.productId} item={item} />
-          ))}
-          <Box sx={{ p: 2, borderTop: "1px solid #e0e0e0" }}>
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography>Subtotal</Typography>
-              <Typography>₹{subtotal}</Typography>
-            </Box>
-
-            <Box display="flex" justifyContent="space-between" mb={1}>
-              <Typography>Shipping</Typography>
-              <Typography>₹{shipping}</Typography>
-            </Box>
-
-            <Divider sx={{ my: 1 }} />
-
-            <Box display="flex" justifyContent="space-between" mb={2}>
-              <Typography fontWeight="bold">Total</Typography>
-              <Typography fontWeight="bold">₹{total}</Typography>
-            </Box>
-
-            <Button
-              variant="contained"
-              color="primary"
-              fullWidth
-              size="large"
-              onClick={() => {
-                handleCheckout();
-              }}
-              disabled={cartItems?.items?.length === 0}
-            >
-              Checkout With Paypal
-            </Button>
-          </Box>
+        <div className="absolute inset-0 bg-ink/45" />
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+          <p className="text-[9px] uppercase tracking-[0.35em] text-ivory/80">
+            Secure checkout
+          </p>
+          <h1 className="mt-3 font-display text-3xl text-ivory sm:text-4xl">
+            Complete your order
+          </h1>
         </div>
+      </div>
+
+      <div className="mx-auto grid w-full max-w-[1200px] grid-cols-1 gap-10 px-5 py-10 lg:grid-cols-[1fr_380px] lg:items-start">
+        <section>
+          <p className="text-[9px] uppercase tracking-[0.3em] text-stone">
+            Step 01
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-ink">
+            Delivery address
+          </h2>
+          <p className="mt-1 text-sm text-stone">
+            Select a saved address for this order.
+          </p>
+          <div className="mt-5">
+            <Address
+              isCheckout={true}
+              setCurrentSelectedAddress={setCurrentSelectedAddress}
+              currentSelectedAddress={currentSelectedAddress}
+            />
+          </div>
+        </section>
+
+        <aside className="h-fit border border-line bg-paper p-6 lg:sticky lg:top-28">
+          <p className="text-[9px] uppercase tracking-[0.3em] text-stone">
+            Order summary
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-ink">
+            Your selection
+          </h2>
+
+          <div className="lux-scroll mt-2 max-h-[340px] overflow-y-auto">
+            {cartItems?.items?.length ? (
+              cartItems.items.map((item) => (
+                <CartItemContent key={item.productId} item={item} />
+              ))
+            ) : (
+              <p className="py-8 text-center text-sm text-stone">
+                Your bag is empty.
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2 border-t border-line pt-4 text-sm">
+            <div className="flex items-baseline justify-between">
+              <span className="text-stone">Subtotal</span>
+              <span className="text-ink">₹{formatPrice(subtotal)}</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="text-stone">Shipping</span>
+              <span className="text-ink">
+                {shipping === 0 ? "Complimentary" : `₹${formatPrice(shipping)}`}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-3 flex items-baseline justify-between border-t border-line pt-4">
+            <span className="text-[10px] uppercase tracking-[0.25em] text-stone">
+              Total
+            </span>
+            <span className="font-display text-2xl leading-none text-ink">
+              ₹{formatPrice(total)}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleCheckout}
+            disabled={!cartItems?.items?.length || !currentSelectedAddress}
+            className="mt-5 w-full border border-ink bg-ink py-4 text-[10px] uppercase tracking-[0.28em] text-ivory transition-colors duration-300 hover:bg-ink-soft disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-stone"
+          >
+            Pay with PayPal
+          </button>
+          <p className="mt-3 text-center text-[10px] uppercase tracking-[0.18em] text-stone">
+            {isPaymentStart ? "Redirecting to PayPal" : "Secure payment via PayPal"}
+          </p>
+        </aside>
       </div>
     </div>
   );

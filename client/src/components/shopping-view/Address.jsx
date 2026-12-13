@@ -1,11 +1,4 @@
-import React, { useEffect, useState } from "react";
-import {
-  TextField,
-  Button,
-  Box,
-  Typography,
-  DialogActions,
-} from "@mui/material";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import {
@@ -16,21 +9,27 @@ import {
 } from "../../store/shop/address-slice";
 import AddressCard from "./AddressCard";
 
+const EMPTY_FORM = {
+  address: "",
+  city: "",
+  phone: "",
+  pincode: "",
+  notes: "",
+};
+
+const labelClass = "text-[9px] uppercase tracking-[0.22em] text-stone";
+const inputClass =
+  "mt-2 w-full border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition-colors duration-300 placeholder:text-stone/60 focus:border-champagne";
+
 const Address = ({
-  isCheckout = "false",
+  isCheckout = false,
   setCurrentSelectedAddress,
   currentSelectedAddress,
 }) => {
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const { isLoading, addressList } = useSelector((state) => state.shopAddress);
-  const [formData, setFormData] = useState({
-    address: "",
-    city: "",
-    phone: "",
-    pincode: "",
-    notes: "",
-  });
+  const [formData, setFormData] = useState(EMPTY_FORM);
   const [currentEditedId, setcurrentEditedId] = useState(null);
 
   const handleChange = (e) => {
@@ -39,22 +38,17 @@ const Address = ({
   };
 
   useEffect(() => {
-    dispatch(fetchAllAddress(user._id));
-  }, [dispatch]);
+    if (user?._id) {
+      dispatch(fetchAllAddress(user._id));
+    }
+  }, [dispatch, user?._id]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    // You can replace this with a dispatch or API call
 
     if (addressList.length > 2 && currentEditedId === null) {
       toast.error("You can add max 3 address");
-      setFormData({
-        address: "",
-        city: "",
-        phone: "",
-        pincode: "",
-        notes: "",
-      });
+      setFormData(EMPTY_FORM);
       return;
     }
 
@@ -85,13 +79,7 @@ const Address = ({
           }
         );
 
-    setFormData({
-      address: "",
-      city: "",
-      phone: "",
-      pincode: "",
-      notes: "",
-    });
+    setFormData(EMPTY_FORM);
   };
 
   const handleDeleteAddress = (id) => {
@@ -107,7 +95,6 @@ const Address = ({
 
   const handleEditAddress = (addressInfo) => {
     setFormData({
-      ...addressInfo,
       address: addressInfo.address,
       city: addressInfo.city,
       phone: addressInfo.phone,
@@ -117,105 +104,141 @@ const Address = ({
     setcurrentEditedId(addressInfo._id);
   };
 
+  const handleCancelEdit = () => {
+    setFormData(EMPTY_FORM);
+    setcurrentEditedId(null);
+  };
+
   return (
-    <>
-      <div className="mb-5 p-3 grid grid-cols-1 sm:grid-cols-3  gap-3">
-        {addressList?.map((item, index) => (
-          <AddressCard
-            key={index}
-            address={item}
-            handleDeleteAddress={handleDeleteAddress}
-            handleEditAddress={handleEditAddress}
-            isCheckout={isCheckout}
-            setCurrentSelectedAddress={setCurrentSelectedAddress}
-            currentSelectedAddress={currentSelectedAddress}
-          />
-        ))}
+    <div className="w-full">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {addressList?.length ? (
+          addressList.map((item) => (
+            <AddressCard
+              key={item._id}
+              address={item}
+              handleDeleteAddress={handleDeleteAddress}
+              handleEditAddress={handleEditAddress}
+              isCheckout={isCheckout}
+              setCurrentSelectedAddress={setCurrentSelectedAddress}
+              currentSelectedAddress={currentSelectedAddress}
+            />
+          ))
+        ) : (
+          <p className="col-span-full border border-dashed border-line px-6 py-10 text-center text-sm text-stone">
+            No saved addresses yet
+            {isCheckout
+              ? ". Add one from your account to continue."
+              : ". Add your first delivery address below."}
+          </p>
+        )}
       </div>
+
       {!isCheckout && (
-        <Box sx={{ maxWidth: 500, mx: "auto", p: 2 }}>
-          <Typography variant="h5" mb={3}>
-            {currentEditedId ? "Edit" : "Add"} Address
-          </Typography>
-          <form onSubmit={handleSubmit}>
-            <TextField
-              label="Address"
-              name="address"
-              value={formData.address}
-              onChange={handleChange}
-              fullWidth
-              required
-              margin="normal"
-            />
-            <TextField
-              label="City"
-              name="city"
-              value={formData.city}
-              onChange={handleChange}
-              fullWidth
-              required
-              margin="normal"
-            />
-            <TextField
-              label="Phone"
-              name="phone"
-              value={formData.phone}
-              onChange={handleChange}
-              fullWidth
-              required
-              margin="normal"
-            />
-            <TextField
-              label="Pincode"
-              name="pincode"
-              value={formData.pincode}
-              onChange={handleChange}
-              fullWidth
-              required
-              margin="normal"
-            />
-            <TextField
-              label="Notes"
-              name="notes"
-              value={formData.notes}
-              onChange={handleChange}
-              fullWidth
-              multiline
-              rows={3}
-              margin="normal"
-            />
-            <DialogActions sx={{ px: 0, mt: 2 }}>
-              <Button
+        <div className="mx-auto mt-10 max-w-2xl border border-line bg-paper p-6 sm:p-8">
+          <p className="text-[9px] uppercase tracking-[0.3em] text-stone">
+            Delivery details
+          </p>
+          <h2 className="mt-2 font-display text-2xl text-ink">
+            {currentEditedId ? "Edit address" : "Add an address"}
+          </h2>
+
+          <form
+            onSubmit={handleSubmit}
+            className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2"
+          >
+            <label className={`sm:col-span-2 ${labelClass}`}>
+              Address
+              <input
+                type="text"
+                name="address"
+                value={formData.address}
+                onChange={handleChange}
+                placeholder="House, street, area"
+                required
+                className={inputClass}
+              />
+            </label>
+
+            <label className={labelClass}>
+              City
+              <input
+                type="text"
+                name="city"
+                value={formData.city}
+                onChange={handleChange}
+                placeholder="City"
+                required
+                className={inputClass}
+              />
+            </label>
+
+            <label className={labelClass}>
+              Pincode
+              <input
+                type="text"
+                name="pincode"
+                value={formData.pincode}
+                onChange={handleChange}
+                placeholder="110001"
+                required
+                className={inputClass}
+              />
+            </label>
+
+            <label className={`sm:col-span-2 ${labelClass}`}>
+              Phone
+              <input
+                type="tel"
+                name="phone"
+                value={formData.phone}
+                onChange={handleChange}
+                placeholder="+91 98765 43210"
+                required
+                className={inputClass}
+              />
+            </label>
+
+            <label className={`sm:col-span-2 ${labelClass}`}>
+              Notes
+              <textarea
+                name="notes"
+                value={formData.notes}
+                onChange={handleChange}
+                rows={3}
+                placeholder="Delivery instructions (optional)"
+                className={`${inputClass} resize-none`}
+              />
+            </label>
+
+            <div className="mt-1 flex flex-wrap items-center gap-3 sm:col-span-2">
+              <button
                 type="submit"
-                variant="outlined"
-                sx={{ color: "black", border: " 1px solid black" }}
+                disabled={isLoading}
+                className="border border-ink bg-ink px-8 py-3 text-[10px] uppercase tracking-[0.25em] text-ivory transition-colors duration-300 hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Save Address
-              </Button>
-            </DialogActions>
+                {currentEditedId ? "Update address" : "Save address"}
+              </button>
+              {currentEditedId && (
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  className="px-4 py-3 text-[10px] uppercase tracking-[0.25em] text-stone transition-colors duration-300 hover:text-ink"
+                >
+                  Cancel
+                </button>
+              )}
+            </div>
           </form>
-          {/* loader  */}
+
           {isLoading && (
-            <div
-              style={{
-                position: "fixed",
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                backgroundColor: "rgba(216, 214, 214, 0.4)",
-                display: "flex",
-                justifyContent: "center",
-                alignItems: "center",
-                zIndex: 1301,
-              }}
-            >
-              <img src="/loader.gif" height={50} width={50} alt="loading"></img>
+            <div className="fixed inset-0 z-[1301] flex items-center justify-center bg-paper/70 backdrop-blur-sm">
+              <img src="/loader.gif" height={50} width={50} alt="loading" />
             </div>
           )}
-        </Box>
+        </div>
       )}
-    </>
+    </div>
   );
 };
 

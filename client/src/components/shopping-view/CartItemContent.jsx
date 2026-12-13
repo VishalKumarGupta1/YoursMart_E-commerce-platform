@@ -1,5 +1,3 @@
-import React from "react";
-import { Box, Typography, IconButton } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
 import DeleteIcon from "@mui/icons-material/Delete";
@@ -10,14 +8,17 @@ import {
   updateCartQuantity,
 } from "../../store/shop/cart-slice";
 
+const formatPrice = (value) =>
+  Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  });
+
 const CartItemContent = ({ item }) => {
   const totalPrice = item.salePrice * item.quantity;
   const { user } = useSelector((state) => state.auth);
   const dispatch = useDispatch();
   const { cartItems } = useSelector((state) => state.shopCart);
-  const { isLoading, productList, productDetails } = useSelector(
-    (state) => state.shopProducts
-  );
+  const { productList } = useSelector((state) => state.shopProducts);
 
   const handleDeleteCartItem = (id) => {
     dispatch(deleteCartItems({ userId: user._id, productId: id })).then(
@@ -33,22 +34,25 @@ const CartItemContent = ({ item }) => {
 
   const handleUpdateQuantity = (item, type) => {
     if (type === "plus") {
-      let getCartItems = cartItems.items || [];
+      const getCartItems = cartItems?.items || [];
 
       if (getCartItems.length) {
         const indexOfCurrentCart = getCartItems.findIndex(
           (data) => data.productId === item?.productId
         );
-        const getCurrentProductIndex = productList.findIndex(
-          (product) => product._id === item?.productId
-        );
-        const gettotalstock = productList[getCurrentProductIndex].totalStock;
+        const getCurrentProductIndex =
+          productList?.findIndex(
+            (product) => product._id === item?.productId
+          ) ?? -1;
+        const getTotalStock =
+          getCurrentProductIndex > -1
+            ? productList[getCurrentProductIndex]?.totalStock
+            : null;
+
         if (indexOfCurrentCart > -1) {
           const getQuantity = getCartItems[indexOfCurrentCart].quantity;
-          if (getQuantity + 1 > gettotalstock) {
-            toast.error(
-              `Only ${getQuantity} quantity can be added for this product`
-            );
+          if (getTotalStock != null && getQuantity + 1 > getTotalStock) {
+            toast.error(`Only ${getTotalStock} available for this product`);
             return;
           }
         }
@@ -70,78 +74,71 @@ const CartItemContent = ({ item }) => {
   };
 
   return (
-    <Box
-      display="flex"
-      gap={2}
-      borderBottom="1px solid #e0e0e0"
-      paddingY={2}
-      alignItems="center"
-    >
-      {/* Product Image */}
-      <img
-        src={item.image}
-        alt={item.title}
-        style={{
-          width: 80,
-          height: 80,
-          objectFit: "cover",
-          borderRadius: 8,
-        }}
-      />
+    <div className="flex gap-4 border-b border-line py-5 last:border-b-0">
+      <div className="h-24 w-20 shrink-0 overflow-hidden bg-[#efe9df]">
+        <img
+          src={item.image}
+          alt={item.title}
+          className="h-full w-full object-cover"
+        />
+      </div>
 
-      {/* Product Details */}
-      <Box flex={1}>
-        <Typography variant="subtitle1" fontWeight="bold">
-          {item.title}
-        </Typography>
-
-        <div className="flex  gap-4">
-          <Typography variant="body2" color="text.secondary">
-            ₹{item.salePrice}
-          </Typography>
-
-          <Typography
-            variant="body2"
-            sx={{ textDecoration: "line-through", color: "gray" }}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[9px] uppercase tracking-[0.2em] text-stone">
+              YoursMart
+            </p>
+            <h3 className="mt-1 line-clamp-2 font-display text-[15px] leading-snug text-ink">
+              {item.title}
+            </h3>
+          </div>
+          <button
+            type="button"
+            onClick={() => handleDeleteCartItem(item.productId)}
+            aria-label={`Remove ${item.title}`}
+            className="shrink-0 text-stone transition-colors duration-300 hover:text-burgundy"
           >
-            {" "}
-            ₹{item.price}{" "}
-          </Typography>
+            <DeleteIcon sx={{ fontSize: 16 }} />
+          </button>
         </div>
-        {/* Quantity Controls */}
-        <Box display="flex" alignItems="center" gap={1} mt={1}>
-          <IconButton
-            size="small"
-            onClick={() => handleUpdateQuantity(item, "minus")}
-            disabled={item.quantity === 1}
-          >
-            <RemoveIcon />
-          </IconButton>
 
-          <Typography>{item.quantity}</Typography>
+        <div className="mt-1.5 flex items-baseline gap-2">
+          <span className="text-sm text-ink">₹{formatPrice(item.salePrice)}</span>
+          {Number(item.price) > Number(item.salePrice) && (
+            <span className="text-[11px] text-stone line-through">
+              ₹{formatPrice(item.price)}
+            </span>
+          )}
+        </div>
 
-          <IconButton
-            size="small"
-            onClick={() => handleUpdateQuantity(item, "plus")}
-          >
-            <AddIcon />
-          </IconButton>
-        </Box>
-
-        {/* Total Price */}
-        <Typography mt={1} fontWeight="bold">
-          Total: ₹{totalPrice}
-        </Typography>
-      </Box>
-
-      {/* Delete Button */}
-      <IconButton
-        color="error"
-        onClick={() => handleDeleteCartItem(item.productId)}
-      >
-        <DeleteIcon />
-      </IconButton>
-    </Box>
+        <div className="mt-auto flex items-center justify-between pt-3">
+          <div className="flex items-center border border-line">
+            <button
+              type="button"
+              onClick={() => handleUpdateQuantity(item, "minus")}
+              disabled={item.quantity === 1}
+              aria-label="Decrease quantity"
+              className="flex h-8 w-8 items-center justify-center text-ink transition-colors hover:bg-ivory disabled:cursor-not-allowed disabled:text-stone/40 disabled:hover:bg-transparent"
+            >
+              <RemoveIcon sx={{ fontSize: 14 }} />
+            </button>
+            <span className="flex h-8 w-9 items-center justify-center border-x border-line text-xs text-ink">
+              {item.quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => handleUpdateQuantity(item, "plus")}
+              aria-label="Increase quantity"
+              className="flex h-8 w-8 items-center justify-center text-ink transition-colors hover:bg-ivory"
+            >
+              <AddIcon sx={{ fontSize: 14 }} />
+            </button>
+          </div>
+          <span className="text-sm text-ink">₹{formatPrice(totalPrice)}</span>
+        </div>
+      </div>
+    </div>
   );
 };
 
