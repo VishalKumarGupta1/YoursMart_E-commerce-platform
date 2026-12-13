@@ -1,198 +1,22 @@
-// import {
-//   Dialog,
-//   DialogTitle,
-//   DialogContent,
-//   DialogActions,
-//   Box,
-//   Typography,
-//   Rating,
-//   Divider,
-//   Avatar,
-//   Button,
-// } from "@mui/material";
-// import PersonIcon from "@mui/icons-material/Person";
-
-// const ProductDetailDialog = ({ open, onClose, product, onAddToCart }) => {
-//   return (
-//     <div>
-//       {/* onclick  product dialog open */}
-//       <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-//         <DialogTitle>Product</DialogTitle>
-//         <DialogContent sx={{ backgroundColor: "#f5f5f5" }}>
-//           <Box
-//             sx={{
-//               display: "grid",
-//               gridTemplateColumns: {
-//                 xs: "1fr",
-//                 sm: "1fr",
-//                 md: "1fr 1fr",
-//               },
-//               gap: 3,
-//             }}
-//           >
-//             {/* LEFT COLUMN — IMAGE */}
-//             <Box
-//               sx={{
-//                 backgroundColor: "#fff",
-//                 borderRadius: 2,
-//                 display: "flex",
-//                 alignItems: "center",
-//                 justifyContent: "center",
-//                 p: 2,
-//               }}
-//             >
-//               <img
-//                 src={product?.image}
-//                 alt={product?.title}
-//                 style={{
-//                   width: "100%",
-//                   maxHeight: 300,
-//                   objectFit: "contain",
-//                 }}
-//               />
-//             </Box>
-
-//             {/* RIGHT COLUMN — DETAILS */}
-//             <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-//               {/* Title */}
-//               <Typography variant="h6" sx={{ fontWeight: 600, color: "#111" }}>
-//                 {product?.title}
-//               </Typography>
-
-//               {/* Rating */}
-//               <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-//                 <Rating value={4} readOnly size="small" />
-//                 <Typography variant="body2" sx={{ color: "#666" }}>
-//                   (124 reviews)
-//                 </Typography>
-//               </Box>
-
-//               {/* Description */}
-//               <Typography variant="body2" sx={{ color: "#555" }}>
-//                 {product?.description}
-//               </Typography>
-
-//               {/* Category & Brand */}
-//               <Box sx={{ display: "flex", gap: 1 }}>
-//                 <Typography
-//                   variant="caption"
-//                   sx={{
-//                     backgroundColor: "#e0e0e0",
-//                     px: 1.5,
-//                     py: 0.5,
-//                     borderRadius: 1,
-//                   }}
-//                 >
-//                   {product?.category}
-//                 </Typography>
-//                 <Typography
-//                   variant="caption"
-//                   sx={{
-//                     backgroundColor: "#e0e0e0",
-//                     px: 1.5,
-//                     py: 0.5,
-//                     borderRadius: 1,
-//                   }}
-//                 >
-//                   {product?.brand}
-//                 </Typography>
-//               </Box>
-
-//               {/* Price */}
-//               <Box
-//                 sx={{ display: "flex", alignItems: "center", gap: 1, mt: 1 }}
-//               >
-//                 <Typography variant="h6" sx={{ fontWeight: 700 }}>
-//                   ₹{product?.salePrice}
-//                 </Typography>
-//                 <Typography
-//                   variant="body2"
-//                   sx={{ textDecoration: "line-through", color: "#888" }}
-//                 >
-//                   ₹{product?.price}
-//                 </Typography>
-//               </Box>
-
-//               {/* Stock */}
-//               <Typography
-//                 variant="body2"
-//                 sx={{
-//                   color: product?.totalStock > 0 ? "#2e7d32" : "#c62828",
-//                   fontWeight: 500,
-//                 }}
-//               >
-//                 {product?.totalStock > 0
-//                   ? `In Stock (${product?.totalStock})`
-//                   : "Out of Stock"}
-//               </Typography>
-//             </Box>
-//           </Box>
-
-//           {/* REVIEWS SECTION */}
-//           <Divider sx={{ my: 3 }} />
-
-//           <Typography variant="subtitle1" sx={{ fontWeight: 600, mb: 1 }}>
-//             Reviews
-//           </Typography>
-
-//           {/* Dummy Review */}
-//           <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-//             <Avatar sx={{ bgcolor: "#000" }}>
-//               <PersonIcon />
-//             </Avatar>
-
-//             <Box>
-//               <Typography variant="body2" sx={{ fontWeight: 600 }}>
-//                 John Doe
-//               </Typography>
-//               <Typography variant="body2" sx={{ color: "#555" }}>
-//                 Great quality product, totally worth the price!
-//               </Typography>
-//             </Box>
-//           </Box>
-//         </DialogContent>
-//         {/* ACTIONS */}
-//         <DialogActions sx={{ px: 0, pt: 3 }}>
-//           <Button onClick={onClose} color="inherit">
-//             Cancel
-//           </Button>
-//           <Button
-//             variant="contained"
-//             sx={{
-//               backgroundColor: "#000",
-//               "&:hover": { backgroundColor: "#333" },
-//             }}
-//             disabled={product?.totalStock === 0}
-//             onClick={() => onAddToCart(product?._id, product?.totalStock)}
-//           >
-//             Add to Cart
-//           </Button>
-//         </DialogActions>
-//       </Dialog>
-//     </div>
-//   );
-// };
-
-// export default ProductDetailDialog;
-
 import { useEffect, useState } from "react";
-import {
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Box,
-  Typography,
-  Rating,
-  Divider,
-  Avatar,
-  Button,
-  TextField,
-} from "@mui/material";
-import PersonIcon from "@mui/icons-material/Person";
+import { Dialog, DialogContent, Divider, Rating } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
+import LocalShippingIcon from "@mui/icons-material/LocalShipping";
+import AutorenewIcon from "@mui/icons-material/Autorenew";
+import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
 import { useDispatch, useSelector } from "react-redux";
 import { addReview, getReview } from "../../store/shop/review-slice";
 import { toast } from "react-toastify";
+
+const formatPrice = (value) =>
+  Number(value || 0).toLocaleString("en-IN", {
+    maximumFractionDigits: 2,
+  });
+
+const ratingSx = {
+  color: "#b9985a",
+  "& .MuiRating-iconEmpty": { color: "#e4ddd1" },
+};
 
 const ProductDetailDialog = ({ open, onClose, product, onAddToCart }) => {
   const [rating, setRating] = useState(0);
@@ -207,8 +31,16 @@ const ProductDetailDialog = ({ open, onClose, product, onAddToCart }) => {
     }
   }, [dispatch, product?._id, open]);
 
+  useEffect(() => {
+    if (!open) {
+      setRating(0);
+      setReviewText("");
+    }
+  }, [open]);
+
   const handleAddReview = () => {
-    if (!rating || !reviewText.trim()) return;
+    if (!rating || !reviewText.trim() || !user?._id) return;
+
     dispatch(
       addReview({
         productId: product._id,
@@ -230,169 +62,279 @@ const ProductDetailDialog = ({ open, onClose, product, onAddToCart }) => {
     setReviewText("");
   };
 
+  const isOutOfStock = (product?.totalStock ?? 0) === 0;
+  const isOnSale =
+    Number(product?.salePrice) > 0 &&
+    Number(product?.salePrice) < Number(product?.price);
+  const discountPercent =
+    isOnSale && Number(product?.price) > 0
+      ? Math.round(
+          ((Number(product.price) - Number(product.salePrice)) /
+            Number(product.price)) *
+            100
+        )
+      : 0;
+
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
-      <DialogTitle className="font-semibold">Product Details</DialogTitle>
-
-      <DialogContent className="bg-gray-100">
-        {/* PRODUCT SECTION */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* IMAGE */}
-          <div className="bg-white rounded-lg flex items-center justify-center p-4">
-            <img
-              src={product?.image}
-              alt={product?.title}
-              className="max-h-[300px] object-contain"
-            />
-          </div>
-
-          {/* DETAILS */}
-          <div className="flex flex-col gap-3">
-            <Typography variant="h6" className="font-semibold">
-              {product?.title}
-            </Typography>
-
-            <div className="flex items-center gap-2">
-              <Rating value={product?.averageReview} precision={0.5} readOnly />
-              <span className="text-sm text-gray-500">
-                ({reviews.length} reviews)
-              </span>
-            </div>
-
-            <Typography variant="body2" className="text-gray-600">
-              {product?.description}
-            </Typography>
-
-            <div className="flex gap-2">
-              <span className="px-3 py-1 bg-gray-200 rounded text-xs">
-                {product?.category}
-              </span>
-              <span className="px-3 py-1 bg-gray-200 rounded text-xs">
-                {product?.brand}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 mt-2">
-              <span className="text-xl font-bold">₹{product?.salePrice}</span>
-              <span className="line-through text-gray-500">
-                ₹{product?.price}
-              </span>
-            </div>
-
-            <span
-              className={`text-sm font-medium mb-4 ${
-                product?.totalStock > 0 ? "text-green-600" : "text-red-600"
-              }`}
-            >
-              {product?.totalStock > 0
-                ? `In Stock (${product?.totalStock})`
-                : "Out of Stock"}
-            </span>
-          </div>
-        </div>
-
-        {/* REVIEWS */}
-        <Divider className="mb-6" />
-
-        <p className="font-semibold mb-3 mt-4 text-2xl">Customer Reviews</p>
-
-        {/* WRITE REVIEW */}
-        <div className="bg-white rounded-lg p-4 mb-5 shadow-sm">
-          <Typography variant="body2" className="font-medium mb-2">
-            Write a review
-          </Typography>
-
-          <Rating
-            value={rating}
-            onChange={(e, newValue) => setRating(newValue)}
-            className="mb-2"
-          />
-
-          <TextField
-            fullWidth
-            multiline
-            rows={3}
-            placeholder="Share your experience..."
-            value={reviewText}
-            onChange={(e) => setReviewText(e.target.value)}
-          />
-
-          <Button
-            variant="contained"
-            sx={{
-              backgroundColor: "black",
-              color: "white",
-              "&:hover": {
-                backgroundColor: "#1f2937", // gray-800
-              },
-              marginTop: 1,
-              alignContent: "right",
-            }}
-            onClick={handleAddReview}
-            disabled={!rating || !reviewText.trim()}
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="lg"
+      PaperProps={{
+        sx: {
+          borderRadius: 0,
+          bgcolor: "#fbf8f3",
+          backgroundImage: "none",
+          border: "1px solid #e4ddd1",
+          maxHeight: "92vh",
+          boxShadow: "0 40px 90px -50px rgba(20,18,16,0.6)",
+        },
+      }}
+    >
+      <DialogContent sx={{ p: 0 }}>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close product details"
+            className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center border border-line bg-paper/90 text-ink backdrop-blur transition-colors hover:border-ink hover:bg-ink hover:text-ivory"
           >
-            Submit Review
-          </Button>
-        </div>
+            <CloseIcon fontSize="small" />
+          </button>
 
-        {/* REVIEW LIST */}
+          <div className="grid md:grid-cols-2">
+            <div className="border-b border-line bg-ivory p-6 md:border-b-0 md:border-r lg:p-10">
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-champagne" />
+                <span className="text-[10px] uppercase tracking-[0.32em] text-stone">
+                  The house edit
+                </span>
+              </div>
 
-        <div className="space-y-4">
-          {reviews?.map((review) => (
-            <div
-              key={review?._id}
-              className="bg-white rounded-xl p-4 shadow-md flex gap-4"
-            >
-              <Avatar className="bg-black w-10 h-10">
-                {review?.userName.charAt(0)}
-              </Avatar>
+              <div className="relative mt-6 aspect-[4/5] w-full overflow-hidden bg-[#efe9df]">
+                {product?.image && (
+                  <img
+                    src={product.image}
+                    alt={product?.title || ""}
+                    className="h-full w-full object-cover"
+                  />
+                )}
+                {isOnSale && !isOutOfStock && (
+                  <span className="absolute left-4 top-4 bg-burgundy px-3 py-1.5 text-[9px] uppercase tracking-[0.2em] text-ivory">
+                    {discountPercent}% off
+                  </span>
+                )}
+              </div>
 
-              <div className="flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <Typography className="font-semibold text-sm">
-                    {review?.userName}
-                  </Typography>
-
-                  <Rating value={review?.reviewvalue} readOnly size="small" />
-                </div>
-
-                <Typography className="text-gray-700 text-sm mt-1">
-                  {review?.reviewMessage}
-                </Typography>
-
-                <span className="text-xs text-gray-400 mt-2 block">
-                  {review?.time}
+              <div className="mt-5 flex items-center justify-between text-[9px] uppercase tracking-[0.22em] text-stone">
+                <span>Authenticity assured</span>
+                <span>
+                  SKU {String(product?._id || "").slice(-6).toUpperCase()}
                 </span>
               </div>
             </div>
-          ))}
+
+            <div className="flex flex-col p-6 lg:p-10">
+              <p className="text-[10px] uppercase tracking-[0.28em] text-stone">
+                {product?.brand}
+                {product?.category ? ` — ${product.category}` : ""}
+              </p>
+
+              <h2 className="mt-3 font-display text-3xl leading-tight text-ink sm:text-4xl">
+                {product?.title}
+              </h2>
+
+              <div className="mt-4 flex items-center gap-2">
+                <Rating
+                  value={Number(product?.averageReview) || 0}
+                  precision={0.5}
+                  readOnly
+                  size="small"
+                  sx={ratingSx}
+                />
+                <span className="text-xs text-stone">
+                  ({reviews?.length || 0} reviews)
+                </span>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-baseline gap-3">
+                <span className="font-display text-3xl text-ink">
+                  ₹{formatPrice(product?.salePrice)}
+                </span>
+                {isOnSale && (
+                  <span className="text-sm text-stone line-through">
+                    ₹{formatPrice(product?.price)}
+                  </span>
+                )}
+                {isOnSale && (
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-burgundy">
+                    Save {discountPercent}%
+                  </span>
+                )}
+              </div>
+
+              <p className="mt-6 text-sm leading-relaxed text-stone">
+                {product?.description}
+              </p>
+
+              <div className="mt-6 space-y-3 border-t border-line pt-6 text-sm">
+                <div className="flex items-center justify-between gap-4 text-stone">
+                  <span className="flex items-center gap-2">
+                    <VerifiedUserIcon
+                      sx={{ fontSize: 18 }}
+                      className="text-champagne"
+                    />
+                    Availability
+                  </span>
+                  <span className={isOutOfStock ? "text-burgundy" : "text-ink"}>
+                    {isOutOfStock
+                      ? "Sold out"
+                      : `${product?.totalStock} in stock`}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-4 text-stone">
+                  <span className="flex items-center gap-2">
+                    <LocalShippingIcon
+                      sx={{ fontSize: 18 }}
+                      className="text-champagne"
+                    />
+                    Shipping
+                  </span>
+                  <span className="text-ink">Complimentary over ₹1,999</span>
+                </div>
+                <div className="flex items-center justify-between gap-4 text-stone">
+                  <span className="flex items-center gap-2">
+                    <AutorenewIcon
+                      sx={{ fontSize: 18 }}
+                      className="text-champagne"
+                    />
+                    Returns
+                  </span>
+                  <span className="text-ink">Thirty days, effortless</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={isOutOfStock}
+                onClick={() => onAddToCart?.(product?._id, product?.totalStock)}
+                className="mt-7 w-full border border-ink bg-transparent py-4 text-[10px] uppercase tracking-[0.28em] text-ink transition-colors duration-300 hover:bg-ink hover:text-ivory disabled:cursor-not-allowed disabled:border-line disabled:text-stone disabled:hover:bg-transparent"
+              >
+                {isOutOfStock ? "Sold out" : "Add to bag"}
+              </button>
+              <p className="mt-3 text-center text-[9px] uppercase tracking-[0.25em] text-stone">
+                Secure checkout with YoursMart
+              </p>
+            </div>
+          </div>
+
+          <Divider sx={{ borderColor: "#e4ddd1" }} />
+
+          <div className="grid gap-10 p-6 lg:grid-cols-[0.9fr_1.1fr] lg:p-10">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-8 bg-champagne" />
+                <span className="text-[10px] uppercase tracking-[0.32em] text-stone">
+                  Client feedback
+                </span>
+              </div>
+
+              <h3 className="mt-4 font-display text-2xl text-ink">
+                Share your review
+              </h3>
+
+              <div className="mt-5 border border-line bg-white p-5">
+                <Rating
+                  value={rating}
+                  onChange={(event, newValue) => setRating(newValue || 0)}
+                  sx={ratingSx}
+                />
+
+                <textarea
+                  rows={4}
+                  value={reviewText}
+                  onChange={(event) => setReviewText(event.target.value)}
+                  placeholder="How does it wear, feel, live?"
+                  className="mt-4 w-full resize-none border border-line bg-paper px-4 py-3 text-sm text-ink placeholder:text-stone/70 focus:border-ink focus:outline-none"
+                />
+
+                <button
+                  type="button"
+                  onClick={handleAddReview}
+                  disabled={!rating || !reviewText.trim()}
+                  className="mt-4 w-full border border-ink bg-ink px-6 py-3 text-[10px] uppercase tracking-[0.26em] text-ivory transition-colors hover:bg-ink-soft disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-stone"
+                >
+                  Submit review
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="h-px w-8 bg-champagne" />
+                  <span className="text-[10px] uppercase tracking-[0.32em] text-stone">
+                    What clients say
+                  </span>
+                </div>
+                <span className="text-[10px] uppercase tracking-[0.22em] text-stone">
+                  {reviews?.length || 0} total
+                </span>
+              </div>
+
+              <div className="lux-scroll mt-5 max-h-[420px] space-y-4 overflow-y-auto pr-2">
+                {reviews?.length ? (
+                  reviews.map((review) => (
+                    <article
+                      key={review?._id}
+                      className="border border-line bg-paper px-5 py-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-display text-sm text-ivory">
+                            {String(review?.userName || "?")
+                              .charAt(0)
+                              .toUpperCase()}
+                          </span>
+                          <div>
+                            <p className="text-sm text-ink">
+                              {review?.userName || "Guest"}
+                            </p>
+                            <p className="text-[10px] uppercase tracking-[0.2em] text-stone">
+                              {review?.time || ""}
+                            </p>
+                          </div>
+                        </div>
+                        <Rating
+                          value={Number(review?.reviewvalue) || 0}
+                          readOnly
+                          size="small"
+                          sx={ratingSx}
+                        />
+                      </div>
+                      <p className="mt-3 text-sm leading-relaxed text-stone">
+                        {review?.reviewMessage}
+                      </p>
+                    </article>
+                  ))
+                ) : (
+                  <div className="border border-line bg-paper px-6 py-12 text-center">
+                    <p className="font-display text-xl text-ink">
+                      No reviews yet.
+                    </p>
+                    <p className="mt-2 text-sm text-stone">
+                      Be the first to share your impressions.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </DialogContent>
-
-      {/* ACTIONS */}
-      <DialogActions className="px-4 pb-4">
-        <Button onClick={onClose} color="inherit">
-          Cancel
-        </Button>
-        <Button
-          variant="contained"
-          className="bg-black hover:bg-gray-800"
-          disabled={product?.totalStock === 0}
-          onClick={() => onAddToCart(product?._id, product?.totalStock)}
-        >
-          Add to Cart
-        </Button>
-      </DialogActions>
     </Dialog>
   );
 };
 
 export default ProductDetailDialog;
-
-{
-  /* */
-}
-
-{
-  /* REVIEW LIST */
-}
